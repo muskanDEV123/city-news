@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>City News</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #fafafa;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #3f51b5;
+      color: white;
+      padding: 25px 20px;
+      position: sticky;
+      top: 0;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      z-index: 10;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+
+    header p {
+      margin-top: 5px;
+      font-weight: 400;
+      font-size: 1.1rem;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    form {
+      max-width: 900px;
+      margin: 30px auto 10px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 10px;
+    }
+
+    input[type="text"],
+    select {
+      flex: 1 1 280px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 2px solid #3f51b5;
+      border-radius: 6px;
+      outline-offset: 2px;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: #303f9f;
+      outline: none;
+    }
+
+    button {
+      background-color: #3f51b5;
+      color: white;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      padding: 14px 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background-color 0.3s ease;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    button:hover {
+      background-color: #303f9f;
+    }
+
+    /* UPDATED news container for auto columns */
+    .news-container {
+      max-width: 1200px;
+      margin: 20px auto 60px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      padding: 0 12px;
+      opacity: 0;
+      animation: fadeIn 0.8s forwards;
+      min-height: 200px;
+      justify-items: center;
+    }
+
+    @media (min-width: 769px) {
+      .news-container {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+      }
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    .news-item {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-width: 280px; /* chhota kar diya */
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+
+    .news-item:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 12px 25px rgb(0 0 0 / 0.15);
+    }
+
+    .news-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #ddd;
+      user-select: none;
+    }
+
+    .news-content {
+      padding: 18px 20px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .news-content h3,
+    .news-content p {
+      word-break: break-word;
+      overflow-wrap: break-word;
+      user-select: text;
+    }
+
+    .news-content h3 {
+      font-weight: 600;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      color: #3f51b5;
+    }
+
+    .news-content p {
+      font-size: 0.95rem;
+      color: #444;
+      flex-grow: 1;
+      margin-bottom: 18px;
+    }
+
+    .news-content a {
+      align-self: flex-start;
+      text-decoration: none;
+      font-weight: 600;
+      color: #3f51b5;
+      border: 2px solid #3f51b5;
+      padding: 8px 18px;
+      border-radius: 6px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      user-select: none;
+    }
+
+    .news-content a:hover {
+      background-color: #3f51b5;
+      color: white;
+    }
+
+    .loading-spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #3f51b5;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 60px auto;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .message {
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #666;
+      margin-top: 50px;
+      user-select: none;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      form {
+        flex-direction: column;
+        gap: 15px;
+        max-width: 95%;
+        margin: 20px auto;
+      }
+      input[type="text"],
+      select,
+      button {
+        flex: 1 1 100%;
+        font-size: 1.1rem;
+        padding: 14px 20px;
+      }
+      .news-container {
+        grid-template-columns: 1fr !important;
+        padding: 0 10px;
+        margin: 20px auto 40px;
+      }
+      .news-item {
+        max-width: 100% !important;
+      }
+    }
+
+    @media (max-width: 400px) {
+      header h1 {
+        font-size: 1.6rem;
+      }
+      header p {
+        font-size: 1rem;
+      }
+      button {
+        padding: 14px 15px;
+      }
+      input[type="text"], select {
+        padding: 12px 15px;
+        font-size: 1rem;
+      }
+      .news-content h3 {
+        font-size: 1.1rem;
+      }
+      .news-content p {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CITY NEWS</h1>
+  <p>Instant news from your city — powered by NewsAPI</p>
+</header>
+
+<form id="newsForm">
+  <input
+    type="text"
+    id="cityInput"
+    placeholder="Enter city name"
+    autocomplete="off"
+  />
+  <select id="languageSelect">
+    <option value="en">English</option>
+    <option value="hi">Hindi</option>
+  </select>
+  <button type="submit">Search</button>
+</form>
+
+<div id="newsContainer" class="news-container">
+  <!-- news articles appear here -->
+</div>
+
+<script>
+  const newsContainer = document.getElementById('newsContainer');
+  const newsForm = document.getElementById('newsForm');
+  const cityInput = document.getElementById('cityInput');
+  const languageSelect = document.getElementById('languageSelect');
+
+  const defaultCity = 'India';
+  const defaultLang = 'en';
+
+  function showLoading() {
+    newsContainer.innerHTML = '<div class="loading-spinner"></div>';
+  }
+
+  function showMessage(msg) {
+    newsContainer.innerHTML = `<div class="message">${msg}</div>`;
+  }
+
+  function renderNews(articles) {
+    newsContainer.innerHTML = '';
+    articles.forEach(article => {
+      const imageUrl = article.urlToImage || 'https://via.placeholder.com/320x180?text=No+Image';
+      const newsHTML = `
+        <div class="news-item" tabindex="0">
+          <img src="${imageUrl}" alt="News Image" class="news-img" />
+          <div class="news-content">
+            <h3>${article.title}</h3>
+            <p>${article.description || 'No description available.'}</p>
+            <a href="${article.url}" target="_blank" rel="noopener noreferrer">Read More</a>
+          </div>
+        </div>
+      `;
+      newsContainer.insertAdjacentHTML('beforeend', newsHTML);
+    });
+  }
+
+  function fetchNews(query, lang) {
+    showLoading();
+    fetch(`http://localhost:5000/news?city=${encodeURIComponent(query)}&lang=${lang}`)
+      .then(res => res.json())
+      .then(data => {
+        if (!data.articles || data.articles.length === 0) {
+          showMessage('No news found.');
+          return;
+        }
+        renderNews(data.articles);
+      })
+      .catch(() => {
+        showMessage('Failed to fetch news. Please try again later.');
+      });
+  }
+
+  window.addEventListener('load', () => {
+    cityInput.value = '';
+    languageSelect.value = defaultLang;
+    fetchNews(defaultCity, defaultLang);
+  });
+
+  languageSelect.addEventListener('change', () => {
+    let city = cityInput.value.trim();
+    if (!city) {
+      city = defaultCity;
+    }
+    const lang = languageSelect.value;
+    fetchNews(city, lang);
+  });
+
+  newsForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const city = cityInput.value.trim();
+    const lang = languageSelect.value;
+    if (!city) {
+      showMessage('Please enter a city name to search.');
+      return;
+    }
+    fetchNews(city, lang);
+  });
+</script>
+
+</body>
+</html>
